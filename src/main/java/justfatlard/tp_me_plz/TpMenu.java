@@ -85,17 +85,22 @@ public final class TpMenu {
 	/**
 	 * Pictures for a new place, chosen to be told apart at a glance and to stand for the places
 	 * people make: a door for a house, a sapling for a tree farm, a pickaxe for a mine, a boat for
-	 * the water, a bell for a village. Whatever is in the player's hand comes first, when it is not
-	 * already here, for the place that is its own thing.
+	 * the water, a bell for a village. A row each: home, farms, the wild, mines and magic, far
+	 * away. Whatever is in the player's hand comes first, when it is not already here, for the
+	 * place that is its own thing.
 	 */
 	private static final List<String> PICTURES = List.of(
-		"minecraft:oak_door", "minecraft:oak_sapling", "minecraft:poppy", "minecraft:wheat",
-		"minecraft:iron_pickaxe", "minecraft:diamond", "minecraft:chest", "minecraft:crafting_table",
-		"minecraft:cod", "minecraft:oak_boat", "minecraft:water_bucket", "minecraft:lava_bucket",
-		"minecraft:snowball", "minecraft:cactus", "minecraft:sunflower", "minecraft:pumpkin",
-		"minecraft:cake", "minecraft:apple", "minecraft:emerald", "minecraft:bell",
-		"minecraft:rail", "minecraft:torch", "minecraft:gold_ingot", "minecraft:nether_star");
-	private static final int PICTURE_COLUMNS = 6;
+		"minecraft:oak_door", "minecraft:red_bed", "minecraft:campfire", "minecraft:lantern", "minecraft:torch",
+		"minecraft:bell", "minecraft:cake", "minecraft:chest", "minecraft:crafting_table", "minecraft:furnace",
+		"minecraft:wheat", "minecraft:carrot", "minecraft:pumpkin", "minecraft:apple", "minecraft:sugar_cane",
+		"minecraft:bamboo", "minecraft:egg", "minecraft:white_wool", "minecraft:honeycomb", "minecraft:brown_mushroom",
+		"minecraft:oak_sapling", "minecraft:poppy", "minecraft:sunflower", "minecraft:cactus", "minecraft:snowball",
+		"minecraft:cod", "minecraft:fishing_rod", "minecraft:oak_boat", "minecraft:water_bucket", "minecraft:lava_bucket",
+		"minecraft:iron_pickaxe", "minecraft:redstone", "minecraft:gold_ingot", "minecraft:diamond", "minecraft:emerald",
+		"minecraft:amethyst_shard", "minecraft:anvil", "minecraft:enchanting_table", "minecraft:bookshelf", "minecraft:iron_sword",
+		"minecraft:rail", "minecraft:minecart", "minecraft:saddle", "minecraft:compass", "minecraft:spyglass",
+		"minecraft:obsidian", "minecraft:blaze_rod", "minecraft:ender_eye", "minecraft:skeleton_skull", "minecraft:nether_star");
+	private static final int PICTURE_COLUMNS = 10;
 	private static final int PICTURE = 24;
 
 	/** Whose menu is open, by the screen showing it, so a change can rebuild it for them. */
