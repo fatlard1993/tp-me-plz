@@ -40,7 +40,7 @@ public class Main implements ModInitializer {
 		// place, then the trips that need nothing picked, one press each, and asking and bringing,
 		// which ask who by face.
 		java.util.List<ActionMenuApi.Button> trips = new java.util.ArrayList<>(java.util.List.of(
-			ActionMenuApi.Button.runs("minecraft:ender_pearl", "Teleport", "tpme"),
+			ActionMenuApi.Button.runs("minecraft:ender_pearl", "All places", "tpme"),
 			ActionMenuApi.Button.runs("minecraft:red_bed", "Home", "tpme home"),
 			ActionMenuApi.Button.runs("minecraft:compass", "Spawn", "tpme spawn"),
 			ActionMenuApi.Button.runs("minecraft:recovery_compass", "Last death", "tpme death")));
