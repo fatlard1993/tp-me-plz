@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Tp Me Plz's mod menu icon: the vanilla ender pearl.
+"""Generate TP Me Plz's mod menu icon: the picture menu, a teleport going off.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
 the same script generated art approach as the rest of the suite. Deterministic:
@@ -193,9 +193,128 @@ def scale(pixels, n):
     return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
 
+SIZE = 128
+GROUND = (28, 31, 42, 255)
+INK = (14, 15, 22, 255)
+ENDER = (246, 164, 255)
+
+
+def blank(w, h, px=CLEAR):
+    return [[px] * w for _ in range(h)]
+
+
+def crop(pixels, left, top, w, h):
+    return [row[left:left + w] for row in pixels[top:top + h]]
+
+
+def rotate_ccw(pixels):
+    h, w = len(pixels), len(pixels[0])
+    return [[pixels[y][w - 1 - x] for y in range(h)] for x in range(w)]
+
+
+def tint(pixels, rgb, factor=1.0):
+    return [[(min(255, int(p[0] * rgb[0] / 255 * factor)),
+              min(255, int(p[1] * rgb[1] / 255 * factor)),
+              min(255, int(p[2] * rgb[2] / 255 * factor)), p[3]) for p in row]
+            for row in pixels]
+
+
+def paste(canvas, sprite, left, top):
+    """Lay opaque pixels over the canvas; textures are cut-out, so alpha is all or nothing."""
+    for y, row in enumerate(sprite):
+        for x, px in enumerate(row):
+            cy, cx = top + y, left + x
+            if px[3] > 127 and 0 <= cy < len(canvas) and 0 <= cx < len(canvas[0]):
+                canvas[cy][cx] = px[:3] + (255,)
+
+
+def outline(sprite, px=INK):
+    """A 1px ring round the opaque pixels, so a subject never melts into its ground."""
+    h, w = len(sprite), len(sprite[0])
+    out = blank(w + 2, h + 2)
+    for y in range(h):
+        for x in range(w):
+            if sprite[y][x][3] > 127:
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        out[y + 1 + dy][x + 1 + dx] = px
+    paste(out, sprite, 1, 1)
+    return out
+
+
+def tile(w, h, highlighted=False):
+    """A menu tile: the vanilla button, nine-sliced at 2x the way the GUI scales it."""
+    name = "button_highlighted" if highlighted else "button"
+    src = vanilla("gui/sprites/widget/%s.png" % name)
+    sw, sh, b = len(src[0]), len(src), 3
+    k = 2
+    cw, ch = w // k, h // k
+    small = blank(cw, ch)
+    for y in range(ch):
+        if y < b:
+            sy = y
+        elif y >= ch - b:
+            sy = sh - (ch - y)
+        else:
+            sy = b + (y - b) % (sh - 2 * b)
+        for x in range(cw):
+            if x < b:
+                sx = x
+            elif x >= cw - b:
+                sx = sw - (cw - x)
+            else:
+                sx = b + (x - b) % (sw - 2 * b)
+            small[y][x] = src[sy][sx]
+    return scale(small, k)
+
+
+def face(skin):
+    """A player's face as the menu shows it: the head's front with the hat layer over it."""
+    tex = vanilla("entity/player/wide/%s.png" % skin)
+    head = crop(tex, 8, 8, 8, 8)
+    paste(head, crop(tex, 40, 8, 8, 8), 0, 0)
+    return head
+
+
+def bed():
+    """A bed in three-quarter view out of its block faces: the top, head to the left,
+    over the near side with the pillow's edge and the legs."""
+    top = [a + b for a, b in zip(rotate_ccw(vanilla("block/red_bed_head_up.png")),
+                                 rotate_ccw(vanilla("block/red_bed_foot_up.png")))]
+    side = [a + b for a, b in zip(crop(vanilla("block/red_bed_head_west.png"), 0, 9, 16, 7),
+                                  crop(vanilla("block/red_bed_foot_west.png"), 0, 9, 16, 7))]
+    return top + side
+
+
+def sparks(canvas, spots, k):
+    """Ender sparkle: the vanilla generic particle frames, which the portal particle
+    uses, tinted a light magenta so they glint on the grey tile."""
+    for frame, x, y in spots:
+        p = tint(vanilla("particle/generic_%d.png" % frame), ENDER)
+        paste(canvas, scale(p, k), x, y)
+
+
+def centre(canvas, sprite, cx, cy):
+    paste(canvas, sprite, cx - len(sprite[0]) // 2, cy - len(sprite) // 2)
+
+
+def comp_dialog():
+    """A wide place tile on top, picked and going off, two face tiles below."""
+    c = blank(SIZE, SIZE, GROUND)
+    paste(c, tile(124, 62, highlighted=True), 2, 2)
+    centre(c, outline(scale(bed(), 2)), 64, 33)
+    for x, skin in ((2, "steve"), (68, "alex")):
+        paste(c, tile(58, 58), x, 68)
+        centre(c, outline(scale(face(skin), 5)), x + 29, 97)
+    sparks(c, [(3, 12, 8), (4, 100, 6), (2, 104, 34), (1, 14, 36)], 2)
+    return c
+
+
 def build_icon():
-    """The ender pearl is the game's own picture of going somewhere at once, so that is the icon."""
-    return scale(vanilla("item/ender_pearl.png"), 8)
+    """The menu itself, mid-pick: the Home tile (a bed) highlighted, with the ender
+    particles of a teleport going off round it, and players' faces below it, the way
+    places sit above people in the dialog. Pick a picture, and away you go."""
+    return comp_dialog()
 
 
 if __name__ == "__main__":
