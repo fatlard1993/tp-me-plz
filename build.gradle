@@ -133,5 +133,8 @@ dependencies {
 			throw new GradleException("The game tests load ${jar.name}: run `mc-build minicraft` (or ./gradlew build in ../minicraft) first.")
 		}
 		gametestRuntimeOnly files(jar)
+	} else {
+		logger.warn("tp-me-plz: ../minicraft is not checked out beside this mod, so the game tests run without it" +
+			" and NoTripsIn fails for want of a workshop to try. Clone github.com/fatlard1993/minicraft and build it first.")
 	}
 }
