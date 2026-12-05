@@ -4,6 +4,9 @@
     "Asking to visit somebody waits on their yes."
   ],
   "versions": {
+    "1.3.3": [
+      "A mod menu icon: the picture menu mid-pick, a bed's home tile picked with a few magenta ender sparkles beside it over two players' face tiles."
+    ],
     "1.3.2": [
       "A new place has 50 pictures to pick from, up from 24: a row each for home, farms, the wild, mines and magic, and far away."
     ],
