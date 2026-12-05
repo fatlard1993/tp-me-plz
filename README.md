@@ -39,6 +39,8 @@ Some places have a door of their own, and a trip never walks past it: nobody tel
 
 **H** opens it. The key is **Teleport Menu**, under Pandorical in the controls, and on this mod's Keys tab in the mod menu, where it can be moved by pressing the key you want. H is put on once, for anyone who has not bound that slot to something else; moving or clearing it afterwards sticks.
 
+There is a **Teleport** action menu too, with **All places** (the whole menu), **Home**, **Spawn**, **Last death**, **Geode** where Amethyst Door is installed, **Save place**, and **Ask** and **Bring** (picking who by face).
+
 `/tpme` opens the same menu, and each button is also a word: `/tpme home`, `spawn`, `death`, `geode`, `place <name>` (yours, or one someone shared), `newplace [name]` (pictured by what is in your hand), `delplace <name>`, `share <name>`, `unshare <name>`, `ask <player>` (go to them), `bring <player>` (ask them to come to you), `accept <player>`, `deny <player>`. On a client without Pandorical, `/tpme` lists the same choices in chat as clickable words.
 
 ## Requirements
@@ -48,7 +50,7 @@ Some places have a door of their own, and a trip never walks past it: nobody tel
 
 ## Pandorical
 
-Pandorical is required on the server. The menu of faces, the keybind that opens it and the mod's page of the mod menu are all its. A client without Pandorical keeps every part of the mod that is words: `/tpme` and the requests it sends arrive as clickable text in chat.
+Pandorical is required on the server. The menu of faces, the keybind that opens it, the Teleport action menu and the mod's page of the mod menu are all its. A client without Pandorical keeps every part of the mod that is words: `/tpme` and the requests it sends arrive as clickable text in chat.
 
 ## Configuration
 
@@ -57,11 +59,9 @@ Pandorical is required on the server. The menu of faces, the keybind that opens 
 | Setting | Default | |
 |---|---|---|
 | `access` | `granted` | `granted`: players given it with `/tpme grant`, and ops. `everyone`: every player. |
-| `max_places` | `9` | How many places of their own each player can save. |
+| `max_places` | `9` | How many places of their own each player can save, 0 to 30. |
 
-How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
-
-All three are also on the mod's page of the mod menu, for ops.
+Both are also on the mod's page of the mod menu, for ops. How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
 
 ## Development
 
