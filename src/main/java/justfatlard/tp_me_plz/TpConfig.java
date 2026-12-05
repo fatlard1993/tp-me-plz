@@ -2,8 +2,10 @@ package justfatlard.tp_me_plz;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,8 +47,7 @@ public final class TpConfig {
 	public static void load() {
 		try {
 			if (!Files.exists(CONFIG_PATH)) {
-				Files.createDirectories(CONFIG_PATH.getParent());
-				Files.writeString(CONFIG_PATH, DEFAULT_CONFIG);
+				writeWhole(DEFAULT_CONFIG.lines().toList());
 			}
 			Properties props = new Properties();
 			try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
@@ -111,10 +112,24 @@ public final class TpConfig {
 				}
 			}
 			if (!found) lines.add(key + "=" + value);
-			Files.createDirectories(CONFIG_PATH.getParent());
-			Files.write(CONFIG_PATH, lines);
+			writeWhole(lines);
 		} catch (IOException e) {
 			Main.LOGGER.error("[{}] Could not write config: {}", Main.MOD_ID, e.toString());
+		}
+	}
+
+	/**
+	 * Lines into the file, written beside it and moved over it whole: opening the real file to
+	 * write empties it first, and a game stopped mid-write leaves a torn file read back as defaults.
+	 */
+	private static void writeWhole(List<String> lines) throws IOException {
+		Files.createDirectories(CONFIG_PATH.getParent());
+		Path tmp = CONFIG_PATH.resolveSibling(CONFIG_PATH.getFileName() + ".tmp");
+		Files.write(tmp, lines);
+		try {
+			Files.move(tmp, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+		} catch (AtomicMoveNotSupportedException e) {
+			Files.move(tmp, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
 
