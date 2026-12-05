@@ -4,6 +4,7 @@ import justfatlard.pandorical.api.ActionMenuApi;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
@@ -65,13 +66,17 @@ public class Main implements ModInitializer {
 			TpCommands.register(dispatcher));
 
 		ServerTickEvents.END_SERVER_TICK.register(Requests::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Reclaims::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Reclaims.clear());
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			// Places an op made private while this player was away come back now
-			Places.reclaim(handler.getPlayer());
+			// Places an op made private while this player was away come back now, or once
+			// nothing is holding them at the door (a password pen) if something is
+			Reclaims.arrived(handler.getPlayer());
 			TpMenu.refreshAll(server);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Requests.forget(handler.getPlayer().level().getServer(), handler.getPlayer().getUUID());
+			Reclaims.forget(handler.getPlayer().getUUID());
 			TpMenu.forget(handler.getPlayer().getUUID());
 			// A frame later, so the list no longer has the player who is leaving. Scheduled, not
 			// executed: this runs on the server thread, where execute would refresh it right now.
