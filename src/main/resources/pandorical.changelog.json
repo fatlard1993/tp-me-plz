@@ -4,6 +4,13 @@
     "Asking to visit somebody waits on their yes."
   ],
   "versions": {
+    "1.3.4": [
+      "Needs Pandorical 15.17 or newer, so the Ask and Bring buttons are always on the Teleport menu instead of missing on an older one.",
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+      "A game stopped while saving its settings no longer leaves the file torn and read back as defaults.",
+      "The build warns when minicraft is not checked out, since the game tests need its workshop.",
+      "Places an op made private while you were away come back once nothing holds you at the door, so their line no longer lands over a password pen."
+    ],
     "1.3.3": [
       "A mod menu icon: the picture menu mid-pick, a bed's home tile picked with a few magenta ender sparkles beside it over two players' face tiles."
     ],
