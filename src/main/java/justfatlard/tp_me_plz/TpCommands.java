@@ -1,7 +1,7 @@
 package justfatlard.tp_me_plz;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * {@code /tpme}: the menu, and each of its buttons as a word, for a player without the key bound
  * or without Pandorical at all. {@code accept} and {@code deny} are anybody's, since the answer
@@ -24,9 +25,9 @@ public final class TpCommands {
 			.executes(context -> run(context, TpMenu::openFor))
 			.then(Commands.literal("home").executes(context -> run(context, Places::home)))
 			.then(Commands.literal("place")
-				.then(Commands.argument("name", StringArgumentType.greedyString())
+				.then(Commands.argument("name", StringArgument.greedyString())
 					.executes(context -> run(context, player -> {
-						String name = StringArgumentType.getString(context, "name");
+						String name = StringArgument.getString(context, "name");
 						int index = Places.indexOf(player, name);
 						SharedPlaces.Shared shared = index < 0 ? Places.sharedNamed(player, name) : null;
 						if (index >= 0) Places.go(player, index);
@@ -36,12 +37,12 @@ public final class TpCommands {
 			// For a player without the menu: saved here, pictured by what is in their hand.
 			.then(Commands.literal("newplace")
 				.executes(context -> run(context, player -> newPlace(player, "")))
-				.then(Commands.argument("name", StringArgumentType.greedyString())
-					.executes(context -> run(context, player -> newPlace(player, StringArgumentType.getString(context, "name"))))))
+				.then(Commands.argument("name", StringArgument.greedyString())
+					.executes(context -> run(context, player -> newPlace(player, StringArgument.getString(context, "name"))))))
 			.then(Commands.literal("delplace")
-				.then(Commands.argument("name", StringArgumentType.greedyString())
+				.then(Commands.argument("name", StringArgument.greedyString())
 					.executes(context -> run(context, player -> {
-						String name = StringArgumentType.getString(context, "name");
+						String name = StringArgument.getString(context, "name");
 						int index = Places.indexOf(player, name);
 						SharedPlaces.Shared shared = index < 0 ? Places.sharedNamed(player, name) : null;
 						if (index >= 0) Places.delete(player, index);
@@ -51,11 +52,11 @@ public final class TpCommands {
 						TpMenu.refreshAll(player.level().getServer());
 					}))))
 			.then(Commands.literal("share")
-				.then(Commands.argument("name", StringArgumentType.greedyString())
-					.executes(context -> run(context, player -> setShared(player, StringArgumentType.getString(context, "name"), true)))))
+				.then(Commands.argument("name", StringArgument.greedyString())
+					.executes(context -> run(context, player -> setShared(player, StringArgument.getString(context, "name"), true)))))
 			.then(Commands.literal("unshare")
-				.then(Commands.argument("name", StringArgumentType.greedyString())
-					.executes(context -> run(context, player -> setShared(player, StringArgumentType.getString(context, "name"), false)))))
+				.then(Commands.argument("name", StringArgument.greedyString())
+					.executes(context -> run(context, player -> setShared(player, StringArgument.getString(context, "name"), false)))))
 			.then(Commands.literal("spawn").executes(context -> run(context, Trips::spawn)))
 			.then(Commands.literal("death").executes(context -> run(context, TpMenu::lastDeath)))
 			.then(Commands.literal("geode").executes(context -> run(context, TpMenu::geode)))
@@ -96,11 +97,11 @@ public final class TpCommands {
 						return 1;
 					})))
 			.then(Commands.literal("grant")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(context -> give(context.getSource(), EntityArgument.getPlayers(context, "players"), true))))
 			.then(Commands.literal("revoke")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(context -> give(context.getSource(), EntityArgument.getPlayers(context, "players"), false)))));
 	}
