@@ -11,7 +11,8 @@
 			"justfatlard.tp_me_plz.gametest.Showcase",
 			"justfatlard.tp_me_plz.gametest.NoTripsIn",
 			"justfatlard.tp_me_plz.gametest.SharedPlacesTest",
-			"justfatlard.tp_me_plz.gametest.HeldArrivalTest"
+			"justfatlard.tp_me_plz.gametest.HeldArrivalTest",
+			"justfatlard.tp_me_plz.gametest.LandingIce"
 		]
 	},
 	"depends": {
