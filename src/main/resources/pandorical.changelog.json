@@ -4,6 +4,9 @@
     "Asking to visit somebody waits on their yes."
   ],
   "versions": {
+    "1.3.5": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "1.3.4": [
       "Needs Pandorical 15.17 or newer, so the Ask and Bring buttons are always on the Teleport menu instead of missing on an older one.",
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
