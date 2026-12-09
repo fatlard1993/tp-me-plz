@@ -14,7 +14,7 @@ The menu keeps itself current while it is open: players coming and going, reques
 
 ## Getting there
 
-Every trip puts you down *near* where you asked rather than exactly on it. The spot you saved is kept whenever it still works - a place saved in a mine stays in the mine - but where it does not, the nearest spot that does is used instead: on ground that holds you, clear of the wall or the lava that has grown over it since, and never inside somebody already standing there. Going to a player leaves you beside them rather than in them, and several people arriving at the same spot at once end up next to each other instead of in a pile. Where there is nothing safe within a few blocks you are still taken, and told to mind your step.
+Every trip puts you down *near* where you asked rather than exactly on it. The spot you saved is kept whenever it still works - a place saved in a mine stays in the mine - but where it does not, the nearest spot that does is used instead: on ground that holds you (never brittle ice or frost-walker ice, which give way underfoot), clear of the wall or the lava that has grown over it since, and never inside somebody already standing there. Going to a player leaves you beside them rather than in them, and several people arriving at the same spot at once end up next to each other instead of in a pile. Where there is nothing safe within a few blocks you are still taken, and told to mind your step.
 
 ## Screenshots
 

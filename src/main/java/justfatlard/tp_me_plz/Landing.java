@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.block.CrackingIceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +78,8 @@ public final class Landing {
 	}
 
 	/**
-	 * Room to stand, a floor under it, and nothing there that burns or drowns. Other players and
+	 * Room to stand, a floor under it that will still be there in a moment, and nothing there that
+	 * burns or drowns. Other players and
 	 * mobs count the spot as taken: arriving inside somebody is the thing this is for.
 	 */
 	private static boolean works(ServerPlayer player, ServerLevel level, List<LivingEntity> crowd,
@@ -88,7 +90,11 @@ public final class Landing {
 		// Anything with a collision shape counts as a floor, not only a whole block: half the
 		// places worth saving are stood on a slab, a stair or a patch of farmland.
 		BlockPos floor = BlockPos.containing(x, y - FLOOR, z);
-		if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) return false;
+		BlockState under = level.getBlockState(floor);
+		if (under.getCollisionShape(level, floor).isEmpty()) return false;
+		// Ice that cracks away is a floor for a moment only: brittle ice breaks under the feet put
+		// on it, often over a crevasse, and frost-walker ice melts back into water.
+		if (under.getBlock() instanceof CrackingIceBlock) return false;
 		if (burnsOrDrowns(level, feet) || burnsOrDrowns(level, feet.above())) return false;
 
 		AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(x, y, z);
