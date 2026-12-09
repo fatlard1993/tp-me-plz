@@ -4,6 +4,9 @@
     "Asking to visit somebody waits on their yes."
   ],
   "versions": {
+    "1.3.6": [
+      "A trip no longer puts you down on brittle ice or frost-walker ice, which give way underfoot; the nearest solid ground is used instead."
+    ],
     "1.3.5": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
