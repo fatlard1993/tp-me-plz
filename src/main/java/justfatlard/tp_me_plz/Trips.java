@@ -1,6 +1,8 @@
 package justfatlard.tp_me_plz;
 
 import java.util.Set;
+import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.api.RealmApi;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -25,16 +27,23 @@ public final class Trips {
 	 */
 	public static void go(ServerPlayer player, ServerLevel level, double x, double y, double z,
 			float yaw, float pitch, String arrived) {
-		if (inArena(player) || isArena(level)) {
-			sayArena(player);
+		if (inHeldWorld(player)) {
+			refuseOut(player);
 			return;
 		}
-		if (isWorkshop(level) && player.level() != level) {
-			say(player, "The workshop is reached from a Miniature Bench, not by teleport");
+		Component in = refusalIn(player, level);
+		if (in != null) {
+			say(player, in);
 			return;
 		}
 		Landing.Spot spot = Landing.near(player, level, x, y, z);
 		Vec3 at = spot.at();
+		// Any other edge Pandorical keeps, asked first so the trip is refused with its reason rather than failing silently.
+		Component edge = PandoricalApi.visits().teleportRefusal(player, level, at);
+		if (edge != null) {
+			say(player, edge);
+			return;
+		}
 		ServerLevel from = player.level();
 		from.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_TELEPORT,
 			SoundSource.PLAYERS, 0.6F, 1.0F);
@@ -49,32 +58,40 @@ public final class Trips {
 	}
 
 	/**
-	 * PvP Dimensions' arenas. Going in and out of one is that mod's door, where what a player
-	 * carried is put aside and handed back; a trip would walk past it either way.
+	 * Whether this player stands in a world whose own door is the only way out of it: one that holds
+	 * their things aside (a PvP Dimensions arena, the Learning Blocks classroom, Minicraft's workshop
+	 * or a dream) or keeps its edge shut, as the mod it belongs to tells Pandorical. A trip would walk
+	 * past that door, where what they carry is handed back.
 	 */
-	private static final String ARENAS = "pvp-dimensions-justfatlard";
-
-	public static boolean inArena(ServerPlayer player) {
-		return isArena(player.level());
+	public static boolean inHeldWorld(ServerPlayer player) {
+		return held(PandoricalApi.realms().of(player.level().dimension()));
 	}
 
-	private static boolean isArena(ServerLevel level) {
-		return level.dimension().identifier().getNamespace().equals(ARENAS);
+	private static boolean held(RealmApi.Realm realm) {
+		return realm != null && (realm.has(RealmApi.Trait.HOLDS_PACK) || realm.has(RealmApi.Trait.DOORS_ONLY));
+	}
+
+	/** Why no trip leaves from where this player stands, naming the world; null where trips may. */
+	public static Component refusalOut(ServerPlayer player) {
+		RealmApi.Realm here = PandoricalApi.realms().of(player.level().dimension());
+		if (!held(here)) return null;
+		return Component.empty().append("No teleporting out of ").append(here.name()).append(": leave it its own way first");
 	}
 
 	/**
-	 * Minicraft's workshop. Its way in is a bench, which puts what a builder carries aside and lends
-	 * them the bench's materials; anybody arriving any other way has no business there. The way out
-	 * is anyone's: leaving ends a builder's visit wherever it takes them.
+	 * Refuse a trip out of a held world, saying why. The one place it is said, so it can become an
+	 * offer to leave the world instead.
 	 */
-	private static final String WORKSHOP = "minicraft-justfatlard";
-
-	private static boolean isWorkshop(ServerLevel level) {
-		return level.dimension().identifier().getNamespace().equals(WORKSHOP);
+	public static void refuseOut(ServerPlayer player) {
+		Component why = refusalOut(player);
+		if (why != null) say(player, why);
 	}
 
-	public static void sayArena(ServerPlayer player) {
-		say(player, "No teleporting in an arena. /pvp leave takes you home");
+	/** Why no trip lands in this world from where the player is, naming it; null where it may. */
+	private static Component refusalIn(ServerPlayer player, ServerLevel level) {
+		RealmApi.Realm there = PandoricalApi.realms().of(level.dimension());
+		if (!held(there) || there == PandoricalApi.realms().of(player.level().dimension())) return null;
+		return Component.empty().append("No teleporting into ").append(there.name()).append(": it has its own way in");
 	}
 
 	/** To the world's spawn, wherever the world keeps it. */
@@ -89,6 +106,10 @@ public final class Trips {
 
 	/** On the action bar: a trip is its own confirmation, and chat is for the conversation. */
 	public static void say(ServerPlayer player, String what) {
-		player.sendSystemMessage(Component.literal(what).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+		say(player, Component.literal(what));
+	}
+
+	public static void say(ServerPlayer player, Component what) {
+		player.sendSystemMessage(what.copy().withStyle(ChatFormatting.LIGHT_PURPLE), true);
 	}
 }

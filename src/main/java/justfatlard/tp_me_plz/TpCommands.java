@@ -114,8 +114,8 @@ public final class TpCommands {
 			TpMenu.refuse(player);
 			return 0;
 		}
-		if (Trips.inArena(player)) {
-			Trips.sayArena(player);
+		if (Trips.inHeldWorld(player)) {
+			Trips.refuseOut(player);
 			return 0;
 		}
 		action.accept(player);
