@@ -181,20 +181,38 @@ public final class Requests {
 		String who = asker.getGameProfile().name();
 		String them = asked.getGameProfile().name();
 		if (ask.way() == Way.THERE) {
-			Trips.go(asker, asked.level(), asked.getX(), asked.getY(), asked.getZ(),
-				asked.getYRot(), asker.getXRot(), "With " + them);
-			Trips.say(asked, who + " is here");
+			// Their own trip, asked for: out of a held world, theirs to leave.
+			join(asker, asked.getUUID(), null);
 		} else if (!Access.allowed(asked)) {
 			// Between the asking and the yes, an op took it away.
 			TpMenu.refuse(asked);
 			Trips.say(asker, them + " cannot teleport any more");
 		} else {
-			Trips.go(asked, asker.level(), asker.getX(), asker.getY(), asker.getZ(),
-				asker.getYRot(), asked.getXRot(), "With " + who);
-			Trips.say(asker, them + " is here");
+			// Somebody else's idea, said yes to: out of a held world, the dialog says whose.
+			join(asked, asker.getUUID(), Component.literal(who));
 		}
 		TpMenu.refresh(asked);
 		TpMenu.refresh(asker);
+	}
+
+	/**
+	 * The traveller to wherever the other one stands now, with each told once it has happened. Made
+	 * again from the top once the traveller has left a held world: the other looked up afresh, since
+	 * they may have gone off or moved on while the traveller was asked.
+	 */
+	private static void join(ServerPlayer traveller, UUID otherId, Component wantedBy) {
+		ServerPlayer other = traveller.level().getServer().getPlayerList().getPlayer(otherId);
+		if (other == null) {
+			Trips.say(traveller, "They are not on any more");
+			return;
+		}
+		String them = other.getGameProfile().name();
+		Trips.Again again = new Trips.Again(wantedBy, Component.literal(wantedBy == null ? them : "them"),
+			now -> join(now, otherId, wantedBy));
+		if (Trips.go(traveller, other.level(), other.getX(), other.getY(), other.getZ(),
+				other.getYRot(), traveller.getXRot(), "With " + them, again)) {
+			Trips.say(other, traveller.getGameProfile().name() + " is here");
+		}
 	}
 
 	public static void deny(ServerPlayer asked, ServerPlayer asker) {
