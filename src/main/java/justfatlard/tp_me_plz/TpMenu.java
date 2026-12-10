@@ -133,10 +133,6 @@ public final class TpMenu {
 			refuse(player);
 			return;
 		}
-		if (Trips.inHeldWorld(player)) {
-			Trips.refuseOut(player);
-			return;
-		}
 		if (!PandoricalApi.isAvailable(player)) {
 			inChat(player);
 			return;
@@ -583,7 +579,8 @@ public final class TpMenu {
 		// Answering is not a use of the menu: whoever was asked may say yes or no either way,
 		// and where a yes would move them it is their own teleporting that was checked to ask.
 		if (id == null || !Access.allowed(player) && !id.startsWith("accept:") && !id.startsWith("deny:")) return;
-		if (Trips.inHeldWorld(player) && !id.startsWith("deny:")) {
+		// A trip out of a held world asks whether to leave it, inside the trip; the rest stays shut there.
+		if (Trips.inHeldWorld(player) && !tripOut(player, id)) {
 			Trips.refuseOut(player);
 			return;
 		}
@@ -662,6 +659,21 @@ public final class TpMenu {
 		}
 	}
 
+	/**
+	 * Whether this button is a trip out of where the player stands, or answers one, and so may be
+	 * pressed in a held world. Not the geode (its own door), not a place saved or changed there, not
+	 * bringing someone in, nor saying yes to someone coming in.
+	 */
+	private static boolean tripOut(ServerPlayer player, String id) {
+		if (id.equals("home") || id.equals("spawn") || id.equals("death")) return true;
+		if (id.startsWith("place:") || id.startsWith("shared:") || id.startsWith("ask:") || id.startsWith("deny:")) return true;
+		if (id.startsWith("accept:")) {
+			ServerPlayer other = playerOf(player, id.substring("accept:".length()));
+			return other == null || Requests.asking(other, player.getUUID()) != Requests.Way.THERE;
+		}
+		return false;
+	}
+
 	private static int parse(String number) {
 		try {
 			return Integer.parseInt(number);
@@ -682,7 +694,8 @@ public final class TpMenu {
 			Trips.say(player, "Last death needs Dead Heads on the server");
 			return;
 		}
-		justfatlard.tp_me_plz.integration.DeathTrip.go(player);
+		if (Trips.inHeldWorld(player)) Trips.leaveFirst(player, Trips.Again.own("your last death", TpMenu::lastDeath));
+		else justfatlard.tp_me_plz.integration.DeathTrip.go(player);
 	}
 
 	public static void geode(ServerPlayer player) {

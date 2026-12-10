@@ -194,7 +194,14 @@ public final class Places {
 			Trips.say(player, place.name() + " is somewhere this world no longer has");
 			return;
 		}
-		Trips.go(player, level, place.x(), place.y(), place.z(), place.yaw(), place.pitch(), place.name());
+		// Again by its key, so a place made private or deleted while they were asked is gone, not gone to.
+		String key = shared.key();
+		Trips.go(player, level, place.x(), place.y(), place.z(), place.yaw(), place.pitch(), place.name(),
+			Trips.Again.own(place.name(), now -> {
+				SharedPlaces.Shared still = sharedKeyed(now, key);
+				if (still == null) Trips.say(now, place.name() + " is not shared any more");
+				else goShared(now, still);
+			}));
 	}
 
 	/** A place shared by someone else, by name, or null. */
@@ -259,7 +266,14 @@ public final class Places {
 			Trips.say(player, place.name() + " is somewhere this world no longer has");
 			return;
 		}
-		Trips.go(player, level, place.x(), place.y(), place.z(), place.yaw(), place.pitch(), place.name());
+		// Again by name, which picks out one of their places, rather than by a position in a list
+		// that may have changed while they were asked.
+		Trips.go(player, level, place.x(), place.y(), place.z(), place.yaw(), place.pitch(), place.name(),
+			Trips.Again.own(place.name(), now -> {
+				int still = indexOf(now, place.name());
+				if (still < 0) Trips.say(now, "You have no place called " + place.name() + " any more");
+				else go(now, still);
+			}));
 	}
 
 	/** Whether the player has a bed, or an anchor, to go home to. */
@@ -283,7 +297,7 @@ public final class Places {
 			return;
 		}
 		Trips.go(player, bed.newLevel(), bed.position().x, bed.position().y, bed.position().z,
-			bed.yRot(), bed.xRot(), "Home");
+			bed.yRot(), bed.xRot(), "Home", Trips.Again.own("your home", Places::home));
 	}
 
 	/** The item's own name, for a place nobody named: a diamond picture is "Diamond". */

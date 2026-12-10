@@ -36,12 +36,12 @@ public final class TpCommands {
 					}))))
 			// For a player without the menu: saved here, pictured by what is in their hand.
 			.then(Commands.literal("newplace")
-				.executes(context -> run(context, player -> newPlace(player, "")))
+				.executes(context -> stay(context, player -> newPlace(player, "")))
 				.then(Commands.argument("name", StringArgument.greedyString())
-					.executes(context -> run(context, player -> newPlace(player, StringArgument.getString(context, "name"))))))
+					.executes(context -> stay(context, player -> newPlace(player, StringArgument.getString(context, "name"))))))
 			.then(Commands.literal("delplace")
 				.then(Commands.argument("name", StringArgument.greedyString())
-					.executes(context -> run(context, player -> {
+					.executes(context -> stay(context, player -> {
 						String name = StringArgument.getString(context, "name");
 						int index = Places.indexOf(player, name);
 						SharedPlaces.Shared shared = index < 0 ? Places.sharedNamed(player, name) : null;
@@ -53,13 +53,13 @@ public final class TpCommands {
 					}))))
 			.then(Commands.literal("share")
 				.then(Commands.argument("name", StringArgument.greedyString())
-					.executes(context -> run(context, player -> setShared(player, StringArgument.getString(context, "name"), true)))))
+					.executes(context -> stay(context, player -> setShared(player, StringArgument.getString(context, "name"), true)))))
 			.then(Commands.literal("unshare")
 				.then(Commands.argument("name", StringArgument.greedyString())
-					.executes(context -> run(context, player -> setShared(player, StringArgument.getString(context, "name"), false)))))
+					.executes(context -> stay(context, player -> setShared(player, StringArgument.getString(context, "name"), false)))))
 			.then(Commands.literal("spawn").executes(context -> run(context, Trips::spawn)))
 			.then(Commands.literal("death").executes(context -> run(context, TpMenu::lastDeath)))
-			.then(Commands.literal("geode").executes(context -> run(context, TpMenu::geode)))
+			.then(Commands.literal("geode").executes(context -> stay(context, TpMenu::geode)))
 			.then(Commands.literal("ask")
 				.then(Commands.argument("player", EntityArgument.player())
 					.executes(context -> {
@@ -106,7 +106,10 @@ public final class TpCommands {
 					.executes(context -> give(context.getSource(), EntityArgument.getPlayers(context, "players"), false)))));
 	}
 
-	/** Anything that is a use of the menu, behind the same door the menu is. */
+	/**
+	 * Anything that is a use of the menu, behind the same door the menu is. A trip out of a held world
+	 * asks whether to leave it, inside the trip, where it is known where it goes.
+	 */
 	private static int run(CommandContext<CommandSourceStack> context,
 			java.util.function.Consumer<ServerPlayer> action) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
@@ -114,12 +117,19 @@ public final class TpCommands {
 			TpMenu.refuse(player);
 			return 0;
 		}
-		if (Trips.inHeldWorld(player)) {
+		action.accept(player);
+		return 1;
+	}
+
+	/** One that is no trip out (a place saved or changed, the geode's own door): refused in a held world, as ever. */
+	private static int stay(CommandContext<CommandSourceStack> context,
+			java.util.function.Consumer<ServerPlayer> action) throws CommandSyntaxException {
+		ServerPlayer player = context.getSource().getPlayerOrException();
+		if (Access.allowed(player) && Trips.inHeldWorld(player)) {
 			Trips.refuseOut(player);
 			return 0;
 		}
-		action.accept(player);
-		return 1;
+		return run(context, action);
 	}
 
 	private static void newPlace(ServerPlayer player, String name) {
