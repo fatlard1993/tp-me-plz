@@ -33,7 +33,7 @@ Answering a request needs none of this: anyone asked can say yes or no, from cha
 
 Asking somebody to come to **you** is the one place this cuts the other way. A yes moves *them*, so it is their teleporting being used, and the ask is refused unless they have it. Otherwise anyone given the menu could ferry somebody who was not, and the setting above would mean nothing.
 
-Some places have a door of their own, and a trip never walks past it: nobody teleports into or out of a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, or into a [Minicraft](https://github.com/fatlard1993/minicraft) workshop, which is reached from a Miniature Bench. A builder can still teleport out of the workshop; their visit ends as it would by stepping out.
+Some places have a door of their own, and a trip never walks past it: nobody teleports into or out of a world whose mod holds your own things aside or keeps its edge shut, as that mod tells Pandorical. That is a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop (reached from a Miniature Bench) or dream, and any other world a mod registers the same way. The menu says which world it is and to leave it its own way first.
 
 ## Opening it
 
