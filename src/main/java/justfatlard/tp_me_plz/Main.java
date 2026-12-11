@@ -53,6 +53,8 @@ public class Main implements ModInitializer {
 			trips.add(ActionMenuApi.Button.runs("minecraft:lead", "Bring", "tpme bring {player}"));
 		}
 		PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":teleport", "Teleport", trips);
+		// Places on the minimap and any other map reading Pandorical's markers, where it has them.
+		if (PandoricalVersion.atLeast("15.47.0")) PlaceMarkers.register();
 		PandoricalApi.commandHelp().describe("/tpme",
 			"Open the teleport menu: home, spawn, your last death, and places you have saved.");
 		PandoricalApi.commandHelp().describe("/tpme newplace",

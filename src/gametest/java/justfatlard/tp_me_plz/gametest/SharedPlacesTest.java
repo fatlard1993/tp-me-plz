@@ -33,6 +33,10 @@ public final class SharedPlacesTest implements FabricClientGameTest {
 				SharedPlaces.Shared shared = Places.sharedNamed(stranger, "Base");
 				check(shared != null && shared.ownerName().equals("Maker"), "shared, everyone else can find it by name");
 				check(SharedPlaces.listed(s).contains(shared), "shared, it is listed for the map");
+				var maps = justfatlard.pandorical.api.PandoricalApi.maps();
+				maps.markersChanged(justfatlard.tp_me_plz.PlaceMarkers.SHARED);
+				check(maps.markersForEveryone(s).stream().anyMatch(m -> m.kind().equals(justfatlard.tp_me_plz.PlaceMarkers.SHARED)
+					&& "Base".equals(m.label())), "shared, it is a marker on every map");
 
 				check(!Places.mayChange(stranger, shared), "a stranger may not change it");
 				Places.changeShared(stranger, shared, true);
@@ -40,6 +44,17 @@ public final class SharedPlacesTest implements FabricClientGameTest {
 
 				Places.toggleShared(maker, 0);
 				check(Places.sharedByOthers(stranger).isEmpty() && !Places.mine(maker).get(0).shared(), "its maker can make it private again");
+				maps.markersChanged(justfatlard.tp_me_plz.PlaceMarkers.SHARED);
+				check(maps.markersForEveryone(s).stream().noneMatch(m -> "Base".equals(m.label())), "private again, it is off every map");
+
+				// A private place is a marker on its maker's own map, and on nobody else's
+				var me = world.getConnection().getServerPlayer();
+				Places.add(me, new Places.Spot(s.overworld().dimension(), 40.5, 100, -20.5, 0F, 0F), "minecraft:chest", "Stash");
+				maps.markersChanged(justfatlard.tp_me_plz.PlaceMarkers.OWN);
+				check(maps.markersFor(me).stream().anyMatch(m -> "Stash".equals(m.label()) && m.x() == 40 && m.z() == -21),
+					"a private place is on its maker's map");
+				check(maps.markersForEveryone(s).stream().noneMatch(m -> "Stash".equals(m.label())), "a private place is on no public map");
+				Places.delete(me, Places.indexOf(me, "Stash"));
 
 				var host = world.getConnection().getServerPlayer();
 				if (host.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
