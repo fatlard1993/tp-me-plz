@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,11 +34,16 @@ public final class TestRealms implements ModInitializer {
 	/** How many times its way out was taken. */
 	public static final AtomicInteger LEFT = new AtomicInteger();
 	public static final double HOME_X = -40.5;
+	/** The nether is sealed, as spawn-lock's lobby is, while this is set: sealed alone, so its edge is tp-me-plz's to keep. */
+	public static final AtomicBoolean SEALED = new AtomicBoolean();
 
 	@Override
 	public void onInitialize() {
 		PandoricalApi.realms().register(RealmApi.Realm.covering(Identifier.fromNamespaceAndPath("tp-me-plz-gametest", "held"),
 			Component.literal(NAME), Set.of(HELD), RealmApi.Trait.HOLDS_PACK));
+		PandoricalApi.realms().register(new RealmApi.Realm(Identifier.fromNamespaceAndPath("tp-me-plz-gametest", "sealed"),
+			Component.literal("the sealed stand-in"), dimension -> SEALED.get() && dimension == Level.NETHER,
+			EnumSet.of(RealmApi.Trait.SEALED)));
 		PandoricalApi.visits().register(new VisitApi.Keeper() {
 			public Identifier id() { return Identifier.fromNamespaceAndPath("tp-me-plz-gametest", "held"); }
 			public boolean holds(ServerPlayer player) { return VISITING.contains(player.getUUID()); }

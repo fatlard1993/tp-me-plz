@@ -90,6 +90,17 @@ public final class Requests {
 		if (asker == asked) return;
 		String who = asker.getGameProfile().name();
 		String them = asked.getGameProfile().name();
+		// Nobody held at the gate or in a sealed world, which no visit crosses: a question to them
+		// would be a notice to somebody still saying the password, and one from them a trip that is
+		// refused on the far side.
+		if (PandoricalApi.isClosed(asker)) {
+			Trips.say(asker, "Nobody can be asked from here");
+			return;
+		}
+		if (PandoricalApi.isClosed(asked)) {
+			Trips.say(asker, them + " can't be asked right now");
+			return;
+		}
 		long until = asker.level().getGameTime() + 20L * TpConfig.requestSeconds(asker.level().getServer());
 		Ask previous = asks.put(asker.getUUID(), new Ask(asker.getUUID(), asked.getUUID(), until, way));
 		if (previous != null && !previous.asked().equals(asked.getUUID())) {
