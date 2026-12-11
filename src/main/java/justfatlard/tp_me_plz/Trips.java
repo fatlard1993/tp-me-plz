@@ -107,15 +107,17 @@ public final class Trips {
 	/**
 	 * Whether this player stands in a world whose own door is the only way out of it: one that holds
 	 * their things aside (a PvP Dimensions arena, the Learning Blocks classroom, Minicraft's workshop
-	 * or a dream) or keeps its edge shut, as the mod it belongs to tells Pandorical. A trip would walk
-	 * past that door, where what they carry is handed back.
+	 * or a dream), keeps its edge shut, or is sealed to everything from outside (spawn-lock's lobby),
+	 * as the mod it belongs to tells Pandorical. A trip would walk past that door, where what they
+	 * carry is handed back.
 	 */
 	public static boolean inHeldWorld(ServerPlayer player) {
 		return held(PandoricalApi.realms().of(player.level().dimension()));
 	}
 
 	private static boolean held(RealmApi.Realm realm) {
-		return realm != null && (realm.has(RealmApi.Trait.HOLDS_PACK) || realm.has(RealmApi.Trait.DOORS_ONLY));
+		return realm != null && (realm.has(RealmApi.Trait.HOLDS_PACK) || realm.has(RealmApi.Trait.DOORS_ONLY)
+			|| realm.has(RealmApi.Trait.SEALED));
 	}
 
 	/** Why no trip leaves from where this player stands, naming the world; null where trips may. */

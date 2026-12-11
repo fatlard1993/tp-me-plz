@@ -309,6 +309,8 @@ public final class TpMenu {
 	private static void show(ServerPlayer player) {
 		List<ServerPlayer> others = new ArrayList<>(player.level().getServer().getPlayerList().getPlayers());
 		others.remove(player);
+		// Nobody held at the gate or in a sealed world: they cannot be asked, and are not to be seen.
+		others.removeIf(PandoricalApi::isClosed);
 		others.sort(java.util.Comparator.comparing(p -> p.getGameProfile().name().toLowerCase(java.util.Locale.ROOT)));
 		List<Requests.Ask> askers = Requests.askingOf(player);
 		for (Requests.Ask ask : askers) others.remove(Requests.askerOf(player.level().getServer(), ask));
@@ -808,6 +810,7 @@ public final class TpMenu {
 
 		List<ServerPlayer> others = new ArrayList<>(player.level().getServer().getPlayerList().getPlayers());
 		others.remove(player);
+		others.removeIf(PandoricalApi::isClosed);
 		if (others.isEmpty()) return;
 		MutableComponent people = Component.literal("Go to: ").withStyle(ChatFormatting.LIGHT_PURPLE);
 		for (int i = 0; i < others.size(); i++) {
