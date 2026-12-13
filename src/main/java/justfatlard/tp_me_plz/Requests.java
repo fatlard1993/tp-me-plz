@@ -171,7 +171,10 @@ public final class Requests {
 			.filter(ask -> ask.asked().equals(asked.getUUID()))
 			.sorted(java.util.Comparator.comparingLong(Ask::until))
 			.forEach(ask -> {
-				if (asked.level().getServer().getPlayerList().getPlayer(ask.asker()) != null) waiting.add(ask);
+				// Not one whose asker has since been held at the gate or gone into a sealed world: a yes
+				// would be refused, so the menu does not offer one.
+				ServerPlayer asker = asked.level().getServer().getPlayerList().getPlayer(ask.asker());
+				if (asker != null && !PandoricalApi.isClosed(asker)) waiting.add(ask);
 			});
 		return waiting;
 	}
@@ -185,6 +188,17 @@ public final class Requests {
 		Ask ask = asks.get(asker.getUUID());
 		if (ask == null || !ask.asked().equals(asked.getUUID())) {
 			Trips.say(asked, asker.getGameProfile().name() + " is not asking you anything");
+			return;
+		}
+		// Asked while both were free, answered once one of them is not: held at the gate since (an op's
+		// jail is one) or gone into a sealed world. A yes would take the asker out of the pen, or bring
+		// somebody to a player nobody is to reach, so it goes no further than the asking would have.
+		if (PandoricalApi.isClosed(asker) || PandoricalApi.isClosed(asked)) {
+			asks.remove(asker.getUUID());
+			withdraw(asked, asker.getUUID());
+			Trips.say(asked, PandoricalApi.isClosed(asked) ? "Nobody can be answered from here"
+				: asker.getGameProfile().name() + " can't be reached right now");
+			TpMenu.refresh(asked);
 			return;
 		}
 		asks.remove(asker.getUUID());
