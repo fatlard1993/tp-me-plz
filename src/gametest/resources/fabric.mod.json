@@ -23,6 +23,7 @@
 	},
 	"depends": {
 		"tp-me-plz": "*",
+		"minicraft-justfatlard": "*",
 		"fabric-client-gametest-api-v1": "*"
 	}
 }
