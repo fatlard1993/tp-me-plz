@@ -20,11 +20,10 @@
       "A trip no longer puts you down on brittle ice or frost-walker ice, which give way underfoot; the nearest solid ground is used instead."
     ],
     "1.3.5": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.3.4": [
       "Needs Pandorical 15.17 or newer, so the Ask and Bring buttons are always on the Teleport menu instead of missing on an older one.",
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "A game stopped while saving its settings no longer leaves the file torn and read back as defaults.",
       "The build warns when minicraft is not checked out, since the game tests need its workshop.",
       "Places an op made private while you were away come back once nothing holds you at the door, so their line no longer lands over a password pen."
@@ -46,9 +45,6 @@
       "A build missing a sibling it compiles against says which one, instead of failing later on its imports.",
       "How long a request stands is Pandorical's one setting for every mod's requests.",
       "An older Pandorical no longer keeps this out of a server: requests stand 60 seconds until Pandorical has the shared setting."
-    ],
-    "1.2.8": [
-      "Describes itself in one short line of what it adds."
     ],
     "1.2.7": [
       "No trip lands in a Miniature Bench's workshop, which is reached from a bench."
