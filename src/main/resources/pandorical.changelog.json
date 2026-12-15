@@ -3,6 +3,7 @@
     "A teleport menu on a key, told in pictures: home, spawn, your last death, your geode, places you save yourself, and a face for every player online.",
     "Asking to visit somebody waits on their yes."
   ],
+  "group": "Getting around",
   "versions": {
     "1.3.9": [
       "A teleport ask said yes to after its asker was held at the gate, as an op's jail holds them, or after either player went into a sealed world, is refused instead of moving anybody, and no longer shows in the menu."

@@ -12,28 +12,23 @@ A small teleport menu on a key, in pictures: a dialog with a big item on every p
 
 The menu keeps itself current while it is open: players coming and going, requests arriving and being answered. It is cut to your window: given the room it stands the places beside the people, and both lists scroll, so a full shelf of places and a full server of players fill it rather than running off the bottom of the screen.
 
-## Getting there
-
-Every trip puts you down *near* where you asked rather than exactly on it. The spot you saved is kept whenever it still works - a place saved in a mine stays in the mine - but where it does not, the nearest spot that does is used instead: on ground that holds you (never brittle ice or frost-walker ice, which give way underfoot), clear of the wall or the lava that has grown over it since, and never inside somebody already standing there. Going to a player leaves you beside them rather than in them, and several people arriving at the same spot at once end up next to each other instead of in a pile. Where there is nothing safe within a few blocks you are still taken, and told to mind your step.
-
-## Screenshots
-
 ![The menu: Home, Spawn, and saved places each pictured by what was in hand when it was saved](menu.png)
 
 ![The same menu with the shelf of places full](menu-full.png)
 
+## Getting there
+
+Every trip puts you down *near* where you asked rather than exactly on it. The spot you saved is kept whenever it still works - a place saved in a mine stays in the mine - but where it does not, the nearest spot that does is used instead: on ground that holds you (never brittle ice or frost-walker ice, which give way underfoot), clear of the wall or the lava that has grown over it since, and never inside somebody already standing there. Going to a player leaves you beside them rather than in them, and several people arriving at the same spot at once end up next to each other instead of in a pile. Where there is nothing safe within a few blocks you are still taken, and told to mind your step.
+
+Some places have a door of their own, and a trip never walks past it: nobody teleports into a world whose mod holds your own things aside or keeps its edge shut, as that mod tells Pandorical. That is a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop (reached from a Miniature Bench) or dream, and any other world a mod registers the same way. A trip out of one (home, a place, spawn, your last death, or a yes to someone's ask) asks whether to leave it first: say Leave and go, and you leave by that world's own way, with your things handed back as they would be, and the trip goes on from there. Where the world will not let you go yet, or you are there without being on a visit, the trip is refused instead, naming the world and saying to leave it its own way first. Saving or changing a place, a trip to your geode, and bringing someone in stay refused there.
+
 ## Who has it
 
-By default, only players an op has given it to, and ops. A teleport for everyone changes what a long walk means on a server, so that is the server's decision:
-
-- `/tpme grant <players>` and `/tpme revoke <players>` give and take it (ops).
-- `access=everyone` in `config/tp-me-plz.properties`, or **Who has it** on the mod's page in the mod menu, gives it to every player.
+By default, only players an op has given it to, and ops. A teleport for everyone changes what a long walk means on a server, so that is the server's decision, and some servers give it to every player.
 
 Answering a request needs none of this: anyone asked can say yes or no, from chat or with `/tpme accept` and `/tpme deny`.
 
-Asking somebody to come to **you** is the one place this cuts the other way. A yes moves *them*, so it is their teleporting being used, and the ask is refused unless they have it. Otherwise anyone given the menu could ferry somebody who was not, and the setting above would mean nothing.
-
-Some places have a door of their own, and a trip never walks past it: nobody teleports into a world whose mod holds your own things aside or keeps its edge shut, as that mod tells Pandorical. That is a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop (reached from a Miniature Bench) or dream, and any other world a mod registers the same way. A trip out of one (home, a place, spawn, your last death, or a yes to someone's ask) asks whether to leave it first: say Leave and go, and you leave by that world's own way, with your things handed back as they would be, and the trip goes on from there. Where the world will not let you go yet, or you are there without being on a visit, the trip is refused instead, naming the world and saying to leave it its own way first. Saving or changing a place, a trip to your geode, and bringing someone in stay refused there.
+Asking somebody to come to **you** is the one place this cuts the other way. A yes moves *them*, so it is their teleporting being used, and the ask is refused unless they have it. Otherwise anyone given the menu could ferry somebody who was not, and who has the menu would mean nothing.
 
 ## Opening it
 
@@ -43,16 +38,18 @@ There is a **Teleport** action menu too, with **All places** (the whole menu), *
 
 `/tpme` opens the same menu, and each button is also a word: `/tpme home`, `spawn`, `death`, `geode`, `place <name>` (yours, or one someone shared), `newplace [name]` (pictured by what is in your hand), `delplace <name>`, `share <name>`, `unshare <name>`, `ask <player>` (go to them), `bring <player>` (ask them to come to you), `accept <player>`, `deny <player>`. On a client without Pandorical, `/tpme` lists the same choices in chat as clickable words.
 
-## Requirements
+## For server owners
 
-- Minecraft, Fabric Loader, Fabric API
-- [Pandorical](https://github.com/fatlard1993/pandorical) on the server, and on clients for the menu and the key; a client without it gets `/tpme` as clickable words in chat.
-
-## Pandorical
+### Pandorical
 
 Pandorical is required on the server. The menu of faces, the keybind that opens it, the Teleport action menu and the mod's page of the mod menu are all its. A client without Pandorical keeps every part of the mod that is words: `/tpme` and the requests it sends arrive as clickable text in chat.
 
-## Configuration
+### Configuration
+
+Who has the menu:
+
+- `/tpme grant <players>` and `/tpme revoke <players>` give and take it (ops).
+- `access=everyone` in `config/tp-me-plz.properties`, or **Who has it** on the mod's page in the mod menu, gives it to every player.
 
 `config/tp-me-plz.properties`:
 
@@ -63,10 +60,10 @@ Pandorical is required on the server. The menu of faces, the keybind that opens 
 
 Both are also on the mod's page of the mod menu, for ops. How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
 
-## Development
+### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
