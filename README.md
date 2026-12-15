@@ -24,7 +24,7 @@ Some places have a door of their own, and a trip never walks past it: nobody tel
 
 ## Who has it
 
-By default, only players an op has given it to, and ops. A teleport for everyone changes what a long walk means on a server, so that is the server's decision, and some servers give it to every player.
+By default, only players an op has given it to, and ops. In a world of your own it is always yours, cheats or not. A teleport for everyone changes what a long walk means on a server, so that is the server's decision, and some servers give it to every player.
 
 Answering a request needs none of this: anyone asked can say yes or no, from chat or with `/tpme accept` and `/tpme deny`.
 

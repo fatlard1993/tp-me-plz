@@ -22,8 +22,16 @@ public final class Access {
 	/** Loads the class, which is what registers the attachment; it must happen at init. */
 	static void init() {}
 
+	/**
+	 * Whether the player may teleport. The owner of a world of their own always may: opened without
+	 * cheats it makes them no op, and nobody else is there to give it to them.
+	 */
 	public static boolean allowed(ServerPlayer player) {
-		return TpConfig.everyone() || isOp(player) || granted(player);
+		return TpConfig.everyone() || isOp(player) || granted(player) || ownsTheWorld(player);
+	}
+
+	static boolean ownsTheWorld(ServerPlayer player) {
+		return player.level().getServer().isSingleplayerOwner(player.nameAndId());
 	}
 
 	public static boolean granted(ServerPlayer player) {
