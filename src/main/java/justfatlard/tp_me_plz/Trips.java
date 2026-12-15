@@ -78,7 +78,7 @@ public final class Trips {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.6F, 1.2F);
 		// Said rather than swallowed: the trip happened, but not onto anything that holds, and
 		// somebody dropped into lava deserves to know it was not a near miss.
-		if (!spot.found()) say(player, "Nothing safe to stand on there - mind your step");
+		if (!spot.found()) say(player, "Nothing safe to stand on there: mind your step");
 		else if (arrived != null) say(player, arrived);
 		return true;
 	}
