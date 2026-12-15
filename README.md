@@ -60,6 +60,10 @@ Who has the menu:
 
 Both are also on the mod's page of the mod menu, for ops. How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
 
+### Mods that do the same job
+
+Essential Commands has its own teleport requests, homes and warps, and commands by the same names. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md).

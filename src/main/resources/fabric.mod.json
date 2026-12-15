@@ -25,6 +25,9 @@
     "java": ">=25",
     "pandorical": ">=15.48.0"
   },
+  "conflicts": {
+    "essential_commands": "*"
+  },
   "suggests": {
     "amethyst-door-justfatlard": "*",
     "dead-heads": "*"
