@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/tp-me-plz"
+    "sources": "https://github.com/fatlard1993/tp-me-plz",
+    "issues": "https://github.com/fatlard1993/tp-me-plz/issues"
   },
   "license": "MIT",
   "icon": "assets/tp-me-plz/icon.png",
