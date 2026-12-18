@@ -1,6 +1,6 @@
 # TP Me Plz
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/tp-me-plz"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/tp-me-plz"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 A small teleport menu on a key, in pictures: a dialog with a big item on every place and a face on every player, so somebody still learning to read can use it.
 
