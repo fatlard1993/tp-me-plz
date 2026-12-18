@@ -22,7 +22,7 @@ The menu keeps itself current while it is open: players coming and going, reques
 
 Every trip puts you down *near* where you asked rather than exactly on it. The spot you saved is kept whenever it still works (a place saved in a mine stays in the mine), but where it does not, the nearest spot that does is used instead: on ground that holds you (never brittle ice or frost-walker ice, which give way underfoot), clear of the wall or the lava that has grown over it since, and never inside somebody already standing there. Going to a player leaves you beside them rather than in them, and several people arriving at the same spot at once end up next to each other instead of in a pile. Where there is nothing safe within a few blocks you are still taken, and told to mind your step.
 
-Some places have a door of their own, and a trip never walks past it: nobody teleports into a world whose mod holds your own things aside or keeps its edge shut, as that mod tells Pandorical. That is a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop (reached from a Miniature Bench) or dream, and any other world a mod registers the same way. A trip out of one (home, a place, spawn, your last death, or a yes to someone's ask) asks whether to leave it first: say Leave and go, and you leave by that world's own way, with your things handed back as they would be, and the trip goes on from there. Where the world will not let you go yet, or you are there without being on a visit, the trip is refused instead, naming the world and saying to leave it its own way first. Saving or changing a place, a trip to your geode, and bringing someone in stay refused there.
+Some places have a door of their own, and a trip never walks past it: nobody teleports into a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop (reached from a Miniature Bench) or dream, or any other world a mod closes the same way. A trip out of one (home, a place, spawn, your last death, or a yes to someone's ask) asks whether to leave it first: say Leave and go, and you leave by that world's own way, with your things handed back as they would be, and the trip goes on from there. Where the world will not let you go yet, or you are there without being on a visit, the trip is refused instead, naming the world and saying to leave it its own way first. Saving or changing a place, a trip to your geode, and bringing someone in stay refused there.
 
 ## Who has it
 
@@ -44,7 +44,7 @@ There is a **Teleport** action menu too, with **All places** (the whole menu), *
 
 ### Pandorical
 
-Pandorical is required on the server. The menu of faces, the keybind that opens it, the Teleport action menu and the mod's page of the mod menu are all its. A client without Pandorical keeps every part of the mod that is words: `/tpme` and the requests it sends arrive as clickable text in chat.
+[Pandorical](https://github.com/fatlard1993/pandorical) is required on the server, with [Fabric API](https://modrinth.com/mod/fabric-api). The menu of faces, the keybind that opens it, the Teleport action menu and the mod's page of the mod menu are all its. A client without Pandorical keeps every part of the mod that is words: `/tpme` and the requests it sends arrive as clickable text in chat.
 
 ### Configuration
 
@@ -64,7 +64,7 @@ Both are also on the mod's page of the mod menu, for ops. How long a request sta
 
 ### Mods that do the same job
 
-Essential Commands has its own teleport requests, homes and warps, and commands by the same names. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+Essential Commands has its own teleport requests, homes and warps, and commands by the same names. It is listed as a conflict in this mod's manifest, so the loader says so at startup.
 
 ### Development
 
