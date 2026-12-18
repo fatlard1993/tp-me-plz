@@ -14,9 +14,7 @@ A small teleport menu on a key, in pictures: a dialog with a big item on every p
 
 The menu keeps itself current while it is open: players coming and going, requests arriving and being answered. It is cut to your window: given the room it stands the places beside the people, and both lists scroll, so a full shelf of places and a full server of players fill it rather than running off the bottom of the screen.
 
-![The menu: Home, Spawn, and saved places each pictured by what was in hand when it was saved](menu.png)
-
-![The same menu with the shelf of places full](menu-full.png)
+![The menu: Home, Spawn, and saved places each pictured by what was in hand when it was saved](screenshots/menu.jpg)
 
 ## Getting there
 
