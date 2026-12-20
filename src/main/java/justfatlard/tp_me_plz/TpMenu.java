@@ -49,7 +49,7 @@ public final class TpMenu {
 	public static final String TYPE = "tp-me-plz:menu";
 	public static final String PICKER = "tp-me-plz:picture";
 
-	private static final boolean DEAD_HEADS = FabricLoader.getInstance().isModLoaded("dead-heads");
+	static final boolean DEAD_HEADS = FabricLoader.getInstance().isModLoaded("dead-heads");
 	static final boolean GEODES = FabricLoader.getInstance().isModLoaded("amethyst-door-justfatlard");
 
 	private static final int PAD = 8;
@@ -349,10 +349,8 @@ public final class TpMenu {
 		List<Tile> tiles = new ArrayList<>();
 		tiles.add(new Tile("home", "minecraft:red_bed", "Home"));
 		tiles.add(new Tile("spawn", "minecraft:compass", "Spawn"));
-		if (DEAD_HEADS && justfatlard.tp_me_plz.integration.DeathTrip.has(player)) {
-			tiles.add(new Tile("death", "minecraft:skeleton_skull", "Death"));
-		}
-		if (GEODES) tiles.add(new Tile("geode", "minecraft:amethyst_cluster", "Geode"));
+		if (Shortcuts.death(player)) tiles.add(new Tile("death", "minecraft:skeleton_skull", "Death"));
+		if (Shortcuts.geode(player)) tiles.add(new Tile("geode", "minecraft:amethyst_cluster", "Geode"));
 		for (int i = 0; i < places.size(); i++) {
 			Places.Own own = places.get(i);
 			tiles.add(new Tile("place:" + i, own.place().icon(), own.place().name(),
@@ -803,8 +801,8 @@ public final class TpMenu {
 	private static void inChat(ServerPlayer player) {
 		MutableComponent line = Component.literal("Teleport: ").withStyle(ChatFormatting.LIGHT_PURPLE);
 		line.append(choice("Home", "/tpme home")).append(" ").append(choice("Spawn", "/tpme spawn"));
-		if (DEAD_HEADS && justfatlard.tp_me_plz.integration.DeathTrip.has(player)) line.append(" ").append(choice("Last death", "/tpme death"));
-		if (GEODES) line.append(" ").append(choice("Geode", "/tpme geode"));
+		if (Shortcuts.death(player)) line.append(" ").append(choice("Last death", "/tpme death"));
+		if (Shortcuts.geode(player)) line.append(" ").append(choice("Geode", "/tpme geode"));
 		for (Places.Place place : Places.of(player)) line.append(" ").append(choice(place.name(), "/tpme place " + place.name()));
 		player.sendSystemMessage(line);
 

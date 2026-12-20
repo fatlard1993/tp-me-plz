@@ -10,6 +10,11 @@ import net.minecraft.server.level.ServerPlayer;
 public final class GeodeTrip {
 	private GeodeTrip() {}
 
+	/** Whether the player has a geode yet: one is had by going through an amethyst door. */
+	public static boolean has(ServerPlayer player) {
+		return justfatlard.amethyst_door.PocketVault.get(player.level().getServer()).hasPlot(player.getUUID());
+	}
+
 	public static void go(ServerPlayer player) {
 		AmethystDoorBlock.visit(player);
 	}

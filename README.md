@@ -17,7 +17,7 @@ A small teleport menu on a key, in pictures: a dialog with a big item on every p
 
 ## Learn more
 
-- [The menu](docs/menu.md): every button, saving and sharing places, asking and bringing players, the key, the Teleport action menu and the `/tpme` words.
+- [The menu](docs/menu.md): every button, showing or hiding the Geode and Last death tiles, saving and sharing places, asking and bringing players, the key, the Teleport action menu and the `/tpme` words.
 - [Getting there](docs/getting-there.md): where a trip puts you down, and the worlds with a door of their own.
 - [Who has it](docs/who-has-it.md): who may teleport, who may answer, and who may be brought.
 
@@ -40,8 +40,10 @@ Who has the menu:
 |---|---|---|
 | `access` | `granted` | `granted`: players given it with `/tpme grant`, and ops. `everyone`: every player. |
 | `max_places` | `9` | How many places of their own each player can save, 0 to 30. |
+| `geode_button` | `on` | Whether the Geode tile shows for a player who has not chosen: `on`, `visited` (once they have a geode) or `off`. |
+| `death_button` | `on` | Whether the Last death tile shows for a player who has not chosen: `on` or `off`. |
 
-Both are also on the mod's page of the mod menu, for ops. How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
+All four are also on the mod's page of the mod menu, for ops. How long a request stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
 
 ### Mods that do the same job
 

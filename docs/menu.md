@@ -8,6 +8,12 @@
 - **Shared places.** A place is private until you share it: tap its empty star and it fills in, and every player now sees it in their menu, after their own, with your name on it, and can go there. It is on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap as a pink banner and on [Web Map](https://github.com/fatlard1993/web-map) too, and your private places are on your own minimap as light blue banners, on nobody else's. A shared place is still yours: only you, and ops, can delete it or make it private again, by tapping its star. Shared places count toward how many you may have, and stay while you are away; one an op makes private while you are away is back among your own when you next join.
 - **Every other player online**, with their face, and two ways to go: pressing their name asks to go to them, and the lead beside it asks them to come to you. Either way the other one decides (they say yes or no from chat, or from their own menu, where anyone asking shows at the top), and a request lapses after a minute. The picture says who travels: a pearl is you, a lead is them. With [Couch Controls](https://github.com/fatlard1993/couch-controls), a player on a controller is told which button opens the chat to answer it.
 
+## Shown or hidden
+
+Whether the **Geode** and **Last death** tiles show is a setting of each player's own, on this mod's page of the mod menu: **Shown**, **Hidden**, or **As the server has it**, which is where every player starts. The Geode tile has one more, **Once you have a geode**, which leaves it off until you have been through an amethyst door yourself. The Last death tile only ever shows when there is a death to go back to, whichever is chosen.
+
+What the server has is an op's choice, on the same page (`geode_button` and `death_button` in `config/tp-me-plz.properties`), and it is Shown for both until an op changes it. Hiding a tile hides only the tile: `/tpme geode`, `/tpme death` and the Teleport action menu still go there.
+
 The menu keeps itself current while it is open: players coming and going, requests arriving and being answered. It is cut to your window: given the room it stands the places beside the people, and both lists scroll, so a full shelf of places and a full server of players fill it rather than running off the bottom of the screen.
 
 ## Opening it

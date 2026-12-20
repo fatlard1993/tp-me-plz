@@ -86,6 +86,7 @@ public class Main implements ModInitializer {
 		});
 
 		TpConfig.menu();
+		Shortcuts.register();
 		LOGGER.info("TP Me Plz loaded");
 	}
 }
