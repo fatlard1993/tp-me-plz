@@ -1,6 +1,7 @@
 package justfatlard.tp_me_plz.gametest;
 
-import justfatlard.tp_me_plz.Landing;
+import justfatlard.pandorical.api.LandingApi;
+import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
@@ -32,7 +33,7 @@ public final class LandingIce implements FabricClientGameTest {
 					BlockPos onStone = onIce.offset(2, 0, 0);
 					level.setBlockAndUpdate(onIce, ice.defaultBlockState());
 					level.setBlockAndUpdate(onStone, Blocks.STONE.defaultBlockState());
-					Landing.Spot spot = Landing.near(player, level, onIce.getX() + 0.5, onIce.getY() + 1, onIce.getZ() + 0.5);
+					LandingApi.Spot spot = PandoricalApi.landing().near(player, level, onIce.getX() + 0.5, onIce.getY() + 1, onIce.getZ() + 0.5);
 					level.setBlockAndUpdate(onIce, Blocks.AIR.defaultBlockState());
 					level.setBlockAndUpdate(onStone, Blocks.AIR.defaultBlockState());
 					BlockPos floor = BlockPos.containing(spot.at().x, spot.at().y - 0.1, spot.at().z);

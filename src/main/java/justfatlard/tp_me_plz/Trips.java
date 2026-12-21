@@ -22,7 +22,7 @@ public final class Trips {
 	/**
 	 * Off whatever they are riding, across dimensions if need be, with the sound at both ends.
 	 *
-	 * <p>Every trip in the mod comes through here, so every trip is put down by {@link Landing}
+	 * <p>Every trip in the mod comes through here, so every trip is put down by Pandorical's landing
 	 * rather than at the asked-for numbers: near where they meant, on a floor, and not inside
 	 * whoever is already standing there.
 	 */
@@ -61,7 +61,7 @@ public final class Trips {
 			say(player, in);
 			return false;
 		}
-		Landing.Spot spot = Landing.near(player, level, x, y, z);
+		justfatlard.pandorical.api.LandingApi.Spot spot = PandoricalApi.landing().near(player, level, x, y, z);
 		Vec3 at = spot.at();
 		// Any other edge Pandorical keeps, asked first so the trip is refused with its reason rather than failing silently.
 		Component edge = PandoricalApi.visits().teleportRefusal(player, level, at);
