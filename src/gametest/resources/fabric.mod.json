@@ -19,7 +19,8 @@
 			"justfatlard.tp_me_plz.gametest.HeldArrivalTest",
 			"justfatlard.tp_me_plz.gametest.LandingIce",
 			"justfatlard.tp_me_plz.gametest.OwnWorldTeleports",
-			"justfatlard.tp_me_plz.gametest.AsksAtOnce"
+			"justfatlard.tp_me_plz.gametest.AsksAtOnce",
+			"justfatlard.tp_me_plz.gametest.PlacesChange"
 		]
 	},
 	"depends": {

@@ -51,6 +51,24 @@ public final class TpCommands {
 						else Trips.say(player, "You have no place by that name");
 						TpMenu.refreshAll(player.level().getServer());
 					}))))
+			.then(Commands.literal("picture")
+				.then(Commands.argument("name", StringArgument.greedyString())
+					.executes(context -> stay(context, player -> {
+						Places.Place place = mine(player, StringArgument.getString(context, "name"));
+						if (place == null) return;
+						if (player.getMainHandItem().isEmpty()) Trips.say(player, "Hold what should picture it");
+						else Places.change(player, place, Picture.of(player.getMainHandItem(), player.registryAccess()), null);
+						TpMenu.refreshAll(player.level().getServer());
+					}))))
+			.then(Commands.literal("rename")
+				.then(Commands.argument("name", StringArgument.string())
+					.then(Commands.argument("to", StringArgument.greedyString())
+						.executes(context -> stay(context, player -> {
+							Places.Place place = mine(player, StringArgument.getString(context, "name"));
+							if (place == null) return;
+							Places.change(player, place, null, StringArgument.getString(context, "to"));
+							TpMenu.refreshAll(player.level().getServer());
+						})))))
 			.then(Commands.literal("share")
 				.then(Commands.argument("name", StringArgument.greedyString())
 					.executes(context -> stay(context, player -> setShared(player, StringArgument.getString(context, "name"), true)))))
@@ -134,9 +152,16 @@ public final class TpCommands {
 
 	private static void newPlace(ServerPlayer player, String name) {
 		var held = player.getMainHandItem();
-		String icon = held.isEmpty() ? "minecraft:writable_book"
-			: net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
-		Places.add(player, Places.Spot.of(player), icon, name);
+		Places.add(player, Places.Spot.of(player), held.isEmpty() ? Picture.of("minecraft:writable_book")
+			: Picture.of(held, player.registryAccess()), name);
+	}
+
+	/** One of the player's own places by name, or null once they have been told there is none. */
+	private static Places.Place mine(ServerPlayer player, String name) {
+		int index = Places.indexOf(player, name);
+		if (index >= 0) return Places.mine(player).get(index).place();
+		Trips.say(player, "You have no place by that name");
+		return null;
 	}
 
 	private static int give(CommandSourceStack source, Collection<ServerPlayer> players, boolean given) {

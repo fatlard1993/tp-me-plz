@@ -1,10 +1,8 @@
 package justfatlard.tp_me_plz;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import justfatlard.pandorical.api.ComponentBuilder;
@@ -16,7 +14,6 @@ import justfatlard.pandorical.api.Viewport;
 import justfatlard.pandorical.protocol.ComponentDef;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -86,8 +83,8 @@ public final class TpMenu {
 	 * Pictures for a new place, chosen to be told apart at a glance and to stand for the places
 	 * people make: a door for a house, a sapling for a tree farm, a pickaxe for a mine, a boat for
 	 * the water, a bell for a village. A row each: home, farms, the wild, mines and magic, far
-	 * away. Whatever is in the player's hand comes first, when it is not already here, for the
-	 * place that is its own thing.
+	 * away. Whatever is in the player's hand has a button of its own over them, for the place that
+	 * is its own thing.
 	 */
 	private static final List<String> PICTURES = List.of(
 		"minecraft:oak_door", "minecraft:red_bed", "minecraft:campfire", "minecraft:lantern", "minecraft:torch",
@@ -109,6 +106,8 @@ public final class TpMenu {
 	private static final Map<UUID, String> deleting = new ConcurrentHashMap<>();
 	/** Where a player stood when they asked for a new place, until they pick its picture. */
 	private static final Map<UUID, Places.Spot> newPlace = new ConcurrentHashMap<>();
+	/** The place the picker is changing, for a player who pressed a place's pencil rather than New. */
+	private static final Map<UUID, Places.Place> editing = new ConcurrentHashMap<>();
 	/** What they have typed in the picker's name box, which the box sends as it changes. */
 	private static final Map<UUID, String> typed = new ConcurrentHashMap<>();
 
@@ -122,8 +121,8 @@ public final class TpMenu {
 		screens.onActionFallback(PICKER, TpMenu::picked);
 		screens.onClose(PICKER, player -> {
 			newPlace.remove(player.getUUID());
+			editing.remove(player.getUUID());
 			typed.remove(player.getUUID());
-			pickerPictures.remove(player.getUUID());
 		});
 	}
 
@@ -170,8 +169,8 @@ public final class TpMenu {
 		open.remove(player);
 		deleting.remove(player);
 		newPlace.remove(player);
+		editing.remove(player);
 		typed.remove(player);
-		pickerPictures.remove(player);
 	}
 
 	// --- The menu ---
@@ -181,9 +180,9 @@ public final class TpMenu {
 	 * @param shared  for a place that can be shared or made private, whether it is now; null for one that cannot
 	 * @param enabled whether pressing it does anything; one that cannot still shows, with its tip saying why
 	 */
-	private record Tile(String id, String item, String word, String tip, boolean deletable, Boolean shared, boolean enabled) {
+	private record Tile(String id, String item, String look, String word, String tip, boolean deletable, Boolean shared, boolean enabled) {
 		Tile(String id, String item, String word) {
-			this(id, item, word, word, false, null, true);
+			this(id, item, "", word, word, false, null, true);
 		}
 	}
 
@@ -353,16 +352,16 @@ public final class TpMenu {
 		if (Shortcuts.geode(player)) tiles.add(new Tile("geode", "minecraft:amethyst_cluster", "Geode"));
 		for (int i = 0; i < places.size(); i++) {
 			Places.Own own = places.get(i);
-			tiles.add(new Tile("place:" + i, own.place().icon(), own.place().name(),
+			tiles.add(new Tile("place:" + i, own.place().icon(), own.place().look(), own.place().name(),
 				own.place().name() + (own.shared() ? ", shared with everyone" : ""), true, own.shared(), true));
 		}
 		// Full, the tile stays and says so: one that vanishes leaves a full player looking for it
 		if (!Places.full(player)) tiles.add(new Tile("new", "minecraft:writable_book", "New"));
-		else tiles.add(new Tile("new", "minecraft:writable_book", "New", places.size() + " of " + TpConfig.maxPlaces()
+		else tiles.add(new Tile("new", "minecraft:writable_book", "", "New", places.size() + " of " + TpConfig.maxPlaces()
 			+ " places saved: delete one to make room", false, null, false));
 		for (SharedPlaces.Shared other : shared) {
 			boolean changes = Places.mayChange(player, other);
-			tiles.add(new Tile("shared:" + other.key(), other.place().icon(), other.place().name(),
+			tiles.add(new Tile("shared:" + other.key(), other.place().icon(), other.place().look(), other.place().name(),
 				other.place().name() + ", shared by " + other.ownerName(), changes, changes ? Boolean.TRUE : null, true));
 		}
 		return tiles;
@@ -395,7 +394,8 @@ public final class TpMenu {
 			int y = (i / at.columns()) * (TILE + GAP);
 			grid.add(button(tile.id(), x, y, at.tileW(), TILE, Map.of(ComponentType.PROP_TOOLTIP, tile.tip(),
 				ComponentType.PROP_ENABLED, String.valueOf(tile.enabled()))).build());
-			grid.add(icon(tile.id() + "_icon", tile.item(), x + (at.tileW() - ICON) / 2, y + 7, TILE_ICON_SCALE).build());
+			grid.add(icon(tile.id() + "_icon", tile.item(), x + (at.tileW() - ICON) / 2, y + 7, TILE_ICON_SCALE)
+				.prop(ComponentType.PROP_ITEM_COMPONENTS, tile.look()).build());
 			grid.add(new ComponentBuilder(tile.id() + "_word", ComponentType.TEXT)
 				.bounds(x, y + TILE - 11, at.tileW(), 10)
 				.prop(ComponentType.PROP_TEXT, Places.clip(tile.word(), letters))
@@ -409,6 +409,11 @@ public final class TpMenu {
 					: "Private: share it with everyone, on the map too";
 				grid.add(button("toggle:" + tile.id(), x + 1, y + 1, 11, 11,
 					Map.of(ComponentType.PROP_LABEL, tile.shared() ? "★" : "☆", ComponentType.PROP_TOOLTIP, tip)).build());
+			}
+			// Only a player's own: an op may take a shared place down, but what it is called is its maker's
+			if (tile.id().startsWith("place:")) {
+				grid.add(button("edit:" + tile.id(), x + at.tileW() - 12, y + 13, 11, 11,
+					Map.of(ComponentType.PROP_LABEL, "✎", ComponentType.PROP_TOOLTIP, "Change the name or picture of " + tile.word())).build());
 			}
 			if (!tile.deletable()) continue;
 			// Small, and in a corner, on purpose: deleting is the one thing here that loses
@@ -514,7 +519,7 @@ public final class TpMenu {
 		int wide = Math.min(46, (at.placesW() - GAP * 2) / 3);
 		int asking = at.placesW() - wide * 2 - GAP * 2;
 		int words = asking - ICON - 4;
-		screen.component(icon("doomed_icon", place.icon(), at.placesX(), TOP, 1F));
+		screen.component(icon("doomed_icon", place.icon(), at.placesX(), TOP, 1F).prop(ComponentType.PROP_ITEM_COMPONENTS, place.look()));
 		screen.component(new ComponentBuilder("doomed_text", ComponentType.TEXT)
 			.bounds(at.placesX() + ICON + 4, TOP + 4, words, 10)
 			.prop(ComponentType.PROP_TEXT, Places.clip(place.name(), Math.max(4, words / 6)))
@@ -590,7 +595,10 @@ public final class TpMenu {
 			case "spawn" -> leave(player, Trips::spawn);
 			case "death" -> leave(player, TpMenu::lastDeath);
 			case "geode" -> leave(player, TpMenu::geode);
-			case "new" -> pickPicture(player);
+			case "new" -> {
+				if (Places.full(player)) show(player);
+				else pickPicture(player, null);
+			}
 			case "delete_yes" -> {
 				String tile = deleting.remove(player.getUUID());
 				if (tile != null && tile.startsWith("place:")) Places.delete(player, parse(tile.substring("place:".length())));
@@ -618,6 +626,12 @@ public final class TpMenu {
 						SharedPlaces.Shared shared = Places.sharedKeyed(player, rest);
 						if (shared == null) show(player);
 						else leave(player, p -> Places.goShared(p, shared));
+					}
+					case "edit" -> {
+						List<Places.Own> mine = Places.mine(player);
+						int index = rest.startsWith("place:") ? parse(rest.substring("place:".length())) : -1;
+						if (index < 0 || index >= mine.size()) show(player);
+						else pickPicture(player, mine.get(index).place());
 					}
 					case "delete" -> {
 						deleting.put(player.getUUID(), rest);
@@ -717,25 +731,17 @@ public final class TpMenu {
 	// --- The picture picker ---
 
 	/**
-	 * Where the new place is, fixed now: the spot they pressed New place on, not wherever they
-	 * have wandered by the time they choose a picture. Then a grid of pictures, the held item
-	 * first, and a name box for whoever wants one; tapping a picture saves the place.
+	 * A grid of pictures with a name box, and a button over them for whatever is in the player's
+	 * hand. For a new place, tapping a picture saves it, at the spot they pressed New on and not
+	 * wherever they have wandered since. For one they have, tapping a picture changes it, and Save
+	 * keeps the picture and changes only the name.
+	 *
+	 * @param place the place to change, or null for a new one
 	 */
-	private static void pickPicture(ServerPlayer player) {
-		if (Places.full(player)) {
-			show(player);
-			return;
-		}
-		open.remove(player.getUUID());
-		newPlace.put(player.getUUID(), Places.Spot.of(player));
-		typed.remove(player.getUUID());
-
-		Set<String> pictures = new LinkedHashSet<>();
-		ItemStack held = player.getMainHandItem();
-		if (!held.isEmpty()) pictures.add(BuiltInRegistries.ITEM.getKey(held.getItem()).toString());
-		pictures.addAll(PICTURES);
-		List<String> ordered = new ArrayList<>(pictures);
-		if (ordered.size() > PICTURES.size()) ordered = ordered.subList(0, PICTURES.size());
+	private static void pickPicture(ServerPlayer player, Places.Place place) {
+		UUID uuid = player.getUUID();
+		open.remove(uuid);
+		typed.remove(uuid);
 
 		int inner = PICTURE_COLUMNS * PICTURE + (PICTURE_COLUMNS - 1) * GAP;
 		int width = inner + PAD * 2;
@@ -743,52 +749,93 @@ public final class TpMenu {
 		List<ComponentBuilder> under = new ArrayList<>();
 		List<ComponentBuilder> over = new ArrayList<>();
 
-		over.add(icon("hint_icon", "minecraft:writable_book", PAD, y, 1F));
-		under.add(text("hint", PAD + ICON + 4, y + 4, "Pick a picture for this place"));
+		over.add(icon("hint_icon", place == null ? "minecraft:writable_book" : place.icon(), PAD, y, 1F)
+			.prop(ComponentType.PROP_ITEM_COMPONENTS, place == null ? "" : place.look()));
+		under.add(text("hint", PAD + ICON + 4, y + 4, place == null ? "Pick a picture for this place" : "Pick another picture, or just save the name"));
 		y += 20;
-		under.add(new ComponentBuilder("name", ComponentType.TEXT_INPUT)
+		ComponentBuilder name = new ComponentBuilder("name", ComponentType.TEXT_INPUT)
 			.bounds(PAD, y, inner, 16)
 			.prop(ComponentType.PROP_PLACEHOLDER, "Name it (or skip this)")
-			.prop(ComponentType.PROP_MAX_LENGTH, "32"));
-		y += 22;
+			.prop(ComponentType.PROP_MAX_LENGTH, String.valueOf(Places.MOST_LETTERS));
+		if (place != null) name.prop(ComponentType.PROP_VALUE, place.name()).prop(ComponentType.PROP_SUBMITS, "save");
+		under.add(name);
+		y += 20;
 
-		for (int i = 0; i < ordered.size(); i++) {
-			String item = ordered.get(i);
+		ItemStack held = player.getMainHandItem();
+		int save = place == null ? 0 : 50;
+		int holding = inner - (save == 0 ? 0 : save + GAP);
+		String words = held.isEmpty() ? "Hold something to use it" : "Use what I'm holding: " + held.getHoverName().getString();
+		under.add(button("held", PAD, y, holding, 20, Map.of(
+			ComponentType.PROP_LABEL, Places.clip(words, (holding - ICON - 12) / 6),
+			ComponentType.PROP_ENABLED, String.valueOf(!held.isEmpty()))));
+		if (!held.isEmpty()) {
+			Picture picture = Picture.of(held, player.registryAccess());
+			over.add(icon("held_icon", picture.icon(), PAD + 3, y + 2, 1F).prop(ComponentType.PROP_ITEM_COMPONENTS, picture.look()));
+		}
+		if (place != null) under.add(button("save", PAD + holding + GAP, y, save, 20, Map.of(
+			ComponentType.PROP_LABEL, "Save", ComponentType.PROP_TOOLTIP, "Save the name and keep the picture",
+			ComponentType.PROP_STYLE, "accepted")));
+		y += 24;
+
+		for (int i = 0; i < PICTURES.size(); i++) {
+			String item = PICTURES.get(i);
 			int x = PAD + (i % PICTURE_COLUMNS) * (PICTURE + GAP);
 			int py = y + (i / PICTURE_COLUMNS) * (PICTURE + GAP);
 			under.add(button("pic:" + i, x, py, PICTURE, PICTURE, Map.of(ComponentType.PROP_TOOLTIP, Places.itemName(item))));
 			over.add(icon("pic_icon:" + i, item, x + (PICTURE - ICON) / 2, py + (PICTURE - ICON) / 2, 1F));
 		}
-		y += ((ordered.size() + PICTURE_COLUMNS - 1) / PICTURE_COLUMNS) * (PICTURE + GAP) + 2;
+		y += ((PICTURES.size() + PICTURE_COLUMNS - 1) / PICTURE_COLUMNS) * (PICTURE + GAP);
 
-		int height = y + PAD - 4;
-		ScreenBuilder screen = new ScreenBuilder(PICKER).title("New place").pauseGame(false).size(width, height);
+		int height = y + PAD - GAP;
+		String title = place == null ? "New place" : "Change this place";
+		ScreenBuilder screen = new ScreenBuilder(PICKER).title(title).pauseGame(false).size(width, height);
 		screen.panel("dialog", 0, 0, width, height, Map.of(ComponentType.PROP_BORDER, "beveled"));
-		screen.component(text("title", PAD, 7, "New place"));
+		screen.component(text("title", PAD, 7, title));
 		for (ComponentBuilder component : under) screen.component(component);
 		for (ComponentBuilder component : over) screen.component(component);
-		pickerPictures.put(player.getUUID(), List.copyOf(ordered));
+		if (place == null) {
+			editing.remove(uuid);
+			newPlace.put(uuid, Places.Spot.of(player));
+		} else {
+			newPlace.remove(uuid);
+			editing.put(uuid, place);
+		}
 		PandoricalApi.screens().open(player, screen.build());
 	}
 
-	/** The pictures the picker showed each player, in order, so a press can be read back to one. */
-	private static final Map<UUID, List<String>> pickerPictures = new ConcurrentHashMap<>();
-
 	private static void picked(ServerPlayer player, Map<String, String> data) {
+		UUID uuid = player.getUUID();
 		String id = data.get(ScreenApi.FALLBACK_COMPONENT_ID_KEY);
 		if (id == null) return;
 		if (id.equals("name")) {
 			String text = data.getOrDefault("text", "");
-			typed.put(player.getUUID(), text.length() > 32 ? text.substring(0, 32) : text);
+			typed.put(uuid, text.length() > Places.MOST_LETTERS ? text.substring(0, Places.MOST_LETTERS) : text);
 			return;
 		}
-		if (!id.startsWith("pic:") || !Access.allowed(player)) return;
-		List<String> pictures = pickerPictures.get(player.getUUID());
-		Places.Spot spot = newPlace.remove(player.getUUID());
-		int index = parse(id.substring(4));
-		if (pictures == null || spot == null || index < 0 || index >= pictures.size()) return;
-		Places.add(player, spot, pictures.get(index), typed.remove(player.getUUID()));
-		pickerPictures.remove(player.getUUID());
+		if (!Access.allowed(player)) return;
+
+		Picture picture = null;
+		if (id.equals("held")) {
+			ItemStack held = player.getMainHandItem();
+			if (held.isEmpty()) return;
+			picture = Picture.of(held, player.registryAccess());
+		} else if (id.startsWith("pic:")) {
+			int index = parse(id.substring(4));
+			if (index < 0 || index >= PICTURES.size()) return;
+			picture = Picture.of(PICTURES.get(index));
+		} else if (!id.equals("save")) return;
+
+		Places.Place place = editing.remove(uuid);
+		if (place != null) {
+			Places.change(player, place, picture, typed.remove(uuid));
+			show(player);
+			// A shared one is on everyone's menu
+			refreshAll(player.level().getServer());
+			return;
+		}
+		Places.Spot spot = picture == null ? null : newPlace.remove(uuid);
+		if (spot == null) return;
+		Places.add(player, spot, picture, typed.remove(uuid));
 		show(player);
 	}
 

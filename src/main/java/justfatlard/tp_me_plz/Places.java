@@ -36,8 +36,10 @@ import net.minecraft.world.level.portal.TeleportTransition;
 public final class Places {
 	private Places() {}
 
+	static final int MOST_LETTERS = 32;
+
 	public record Place(String name, String icon, ResourceKey<Level> dimension, double x, double y, double z,
-			float yaw, float pitch) {
+			float yaw, float pitch, String look) {
 		static final Codec<Place> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.STRING.fieldOf("name").forGetter(Place::name),
 			Codec.STRING.fieldOf("icon").forGetter(Place::icon),
@@ -46,8 +48,17 @@ public final class Places {
 			Codec.DOUBLE.fieldOf("y").forGetter(Place::y),
 			Codec.DOUBLE.fieldOf("z").forGetter(Place::z),
 			Codec.FLOAT.fieldOf("yaw").forGetter(Place::yaw),
-			Codec.FLOAT.fieldOf("pitch").forGetter(Place::pitch)
+			Codec.FLOAT.fieldOf("pitch").forGetter(Place::pitch),
+			Codec.STRING.optionalFieldOf("look", "").forGetter(Place::look)
 		).apply(instance, Place::new));
+
+		Place named(String other) {
+			return new Place(other, icon, dimension, x, y, z, yaw, pitch, look);
+		}
+
+		Place pictured(Picture picture) {
+			return new Place(name, picture.icon(), dimension, x, y, z, yaw, pitch, picture.look());
+		}
 	}
 
 	/** Where a player stood when they asked for a new place, until they pick its picture. */
@@ -92,7 +103,7 @@ public final class Places {
 			player.removeAttached(OLD_HOME);
 			List<Place> places = new ArrayList<>(listOf(player));
 			places.add(0, new Place("Old home", "minecraft:white_banner", old.dimension(), old.x(), old.y(), old.z(),
-				old.yaw(), old.pitch()));
+				old.yaw(), old.pitch(), ""));
 			player.setAttached(PLACES, List.copyOf(places));
 		}
 		return listOf(player);
@@ -125,8 +136,7 @@ public final class Places {
 		List<SharedPlaces.Shared> back = SharedPlaces.get(player.level().getServer()).takeReturning(player.getUUID());
 		if (back.isEmpty()) return;
 		List<Place> places = new ArrayList<>(of(player));
-		for (SharedPlaces.Shared shared : back) places.add(new Place(unique(places, shared.place().name()), shared.place().icon(),
-			shared.place().dimension(), shared.place().x(), shared.place().y(), shared.place().z(), shared.place().yaw(), shared.place().pitch()));
+		for (SharedPlaces.Shared shared : back) places.add(shared.place().named(unique(places, shared.place().name())));
 		player.setAttached(PLACES, List.copyOf(places));
 		Trips.say(player, back.size() == 1 ? back.get(0).place().name() + " is private again" : back.size() + " of your places are private again");
 	}
@@ -157,7 +167,7 @@ public final class Places {
 			List<Place> sharedNames = store.of(player.getUUID()).stream().map(SharedPlaces.Shared::place).toList();
 			Place place = own.place();
 			String name = unique(sharedNames, place.name());
-			if (!name.equals(place.name())) place = new Place(name, place.icon(), place.dimension(), place.x(), place.y(), place.z(), place.yaw(), place.pitch());
+			place = place.named(name);
 			store.add(new SharedPlaces.Shared(player.getUUID(), player.getGameProfile().name(), place, false));
 			Trips.say(player, place.name() + " is shared: everyone can go there and see it on the map");
 		}
@@ -218,19 +228,62 @@ public final class Places {
 
 	/** A new place where the player stood, with this picture, named as typed or else after the picture. */
 	public static void add(ServerPlayer player, Spot spot, String icon, String typed) {
+		add(player, spot, Picture.of(icon), typed);
+	}
+
+	public static void add(ServerPlayer player, Spot spot, Picture picture, String typed) {
 		List<Place> places = new ArrayList<>(of(player));
 		int count = mine(player).size();
 		if (count >= TpConfig.maxPlaces()) {
 			Trips.say(player, "You have " + count + " places already. Delete one to make room.");
 			return;
 		}
-		String name = typed == null ? "" : typed.strip();
-		if (name.isEmpty()) name = itemName(icon);
-		// Unique among all the player's own places, shared ones too, so a name always picks out one
-		name = unique(mine(player).stream().map(Own::place).toList(), name.length() > 32 ? name.substring(0, 32) : name);
-		places.add(new Place(name, icon, spot.dimension(), spot.x(), spot.y(), spot.z(), spot.yaw(), spot.pitch()));
+		String name = nameFor(typed, picture.named(), mine(player).stream().map(Own::place).toList());
+		places.add(new Place(name, picture.icon(), spot.dimension(), spot.x(), spot.y(), spot.z(), spot.yaw(), spot.pitch(), picture.look()));
 		player.setAttached(PLACES, List.copyOf(places));
 		Trips.say(player, "Saved " + name);
+	}
+
+	/** Unique among all the player's own places, shared ones too, so a name always picks out one. */
+	private static String nameFor(String typed, String otherwise, List<Place> others) {
+		String name = typed == null ? "" : typed.strip();
+		if (name.isEmpty()) name = otherwise;
+		return unique(others, name.length() > MOST_LETTERS ? name.substring(0, MOST_LETTERS) : name);
+	}
+
+	/**
+	 * Gives one of the player's own places, private or shared, another picture or name, or both. It
+	 * keeps its spot, its place in the list and whether it is shared.
+	 *
+	 * @param picture null to keep the one it has
+	 * @param typed   null to keep its name; blank names it after its picture, as a new place is
+	 * @return false where the place is no longer theirs to change
+	 */
+	public static boolean change(ServerPlayer player, Place place, Picture picture, String typed) {
+		List<Place> others = new ArrayList<>(mine(player).stream().map(Own::place).toList());
+		if (!others.remove(place)) {
+			Trips.say(player, "You have no place called " + place.name() + " any more");
+			return false;
+		}
+		Place changed = picture == null ? place : place.pictured(picture);
+		if (typed != null) changed = changed.named(nameFor(typed, picture == null ? itemName(place.icon()) : picture.named(), others));
+		if (changed.equals(place)) return true;
+
+		List<Place> places = new ArrayList<>(of(player));
+		int at = places.indexOf(place);
+		if (at >= 0) {
+			places.set(at, changed);
+			player.setAttached(PLACES, List.copyOf(places));
+		} else {
+			SharedPlaces store = SharedPlaces.get(player.level().getServer());
+			for (SharedPlaces.Shared shared : store.of(player.getUUID())) {
+				if (!shared.place().equals(place)) continue;
+				store.replace(shared, new SharedPlaces.Shared(shared.owner(), shared.ownerName(), changed, false));
+				break;
+			}
+		}
+		Trips.say(player, changed.name().equals(place.name()) ? place.name() + " has a new picture" : place.name() + " is now " + changed.name());
+		return true;
 	}
 
 	/** Deletes one of the player's own places, private or shared, by its place among them. */

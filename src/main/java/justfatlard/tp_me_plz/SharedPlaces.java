@@ -79,6 +79,13 @@ public final class SharedPlaces extends SavedData {
 		if (places.remove(shared)) setDirty();
 	}
 
+	void replace(Shared shared, Shared with) {
+		int at = places.indexOf(shared);
+		if (at < 0) return;
+		places.set(at, with);
+		setDirty();
+	}
+
 	/** Hidden from everyone until its maker next joins and takes it back. */
 	void returnToOwner(Shared shared) {
 		int at = places.indexOf(shared);
